@@ -74,7 +74,9 @@ jobs:
         run: |
           mkdir -p artifacts
           cp -av target/${{ matrix.target }}/release/zola .
-          OUTPUT_DIR="$(find target -path '*/zola-*/out' -type d)"
+          # Locate the build-script OUT_DIR via the man page it generates; works with both
+          # the legacy (build/zola-<hash>/out) and new (build/zola/<hash>/out) cargo layouts.
+          OUTPUT_DIR="$(find target/${{ matrix.target }}/release/build -path '*/out/zola.1' -type f -exec dirname {} \;)"
           if [ -z "$OUTPUT_DIR" ] || [ "$(printf '%s\n' "$OUTPUT_DIR" | wc -l)" -ne 1 ]; then
             echo "expected exactly one zola out dir, got: '$OUTPUT_DIR'" >&2
             exit 1
